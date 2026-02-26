@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<title>作品详情 | Omach 欧玛奇</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="css/bootstrap.min.css">
+		<link rel="stylesheet" href="css/font-awesome.min.css">
+		<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="css/templatemo-style.css">
+	</head>
+	<body class="page-release">
+		<header class="release-header">
+			<div class="container">
+				<a href="index.html#music" class="release-back">&larr; <span id="backLabel">返回最新发行</span></a>
+			</div>
+		</header>
+
+		<main class="release-main">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-4 col-sm-5">
+						<div class="release-cover-wrap">
+							<img id="releaseCover" src="" alt="" class="img-responsive">
+						</div>
+					</div>
+					<div class="col-md-8 col-sm-7">
+						<h1 id="releaseTitle" class="release-title"></h1>
+						<p id="releaseMeta" class="release-meta"></p>
+						<div id="releaseDesc" class="release-desc"></div>
+						<div id="releaseTracks" class="release-tracks"></div>
+
+						<div class="release-platforms">
+							<h3 class="release-platforms-title" id="platformsLabel">试听平台</h3>
+							<div id="releaseLinksCn" class="release-links-inline"></div>
+							<div id="releaseLinksEn" class="release-links-inline" style="display:none;"></div>
+						</div>
+
+						<div class="release-player-wrap">
+							<h3 class="release-player-title" id="playerLabel">播放</h3>
+							<div id="releasePlayer" class="release-player">
+								<p class="release-player-placeholder" id="playerPlaceholder">在此嵌入网易云 / Spotify 等播放器。将 releases-data.js 中对应作品的 embed 填入 iframe 代码。</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer class="release-footer">
+			<div class="container text-center">
+				<a href="index.html">Omach 欧玛奇</a>
+			</div>
+		</footer>
+
+		<script src="js/jquery.js"></script>
+		<script src="js/lang.js"></script>
+		<script src="js/releases-data.js"></script>
+		<script>
+(function() {
+	function getParam(name) {
+		var regex = new RegExp('[?&]' + name + '=([^&]*)');
+		var m = regex.exec(location.search);
+		return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+	}
+	function getLang() {
+		try { return localStorage.getItem('omach_lang') || 'zh'; } catch (e) { return 'zh'; }
+	}
+	var id = parseInt(getParam('id'), 10);
+	if (isNaN(id) || !window.OMACH_RELEASES || !OMACH_RELEASES[id]) {
+		document.body.innerHTML = '<p class="container" style="padding:40px;"><a href="index.html#music">返回</a> · 未找到该作品</p>';
+		return;
+	}
+	var r = OMACH_RELEASES[id];
+	var lang = getLang();
+	var isEn = lang === 'en';
+
+	document.getElementById('releaseCover').src = r.cover;
+	document.getElementById('releaseCover').alt = r.title;
+	document.getElementById('releaseTitle').textContent = isEn ? r.title : (r.titleZh || r.title);
+	document.getElementById('releaseMeta').textContent = (isEn ? r.artistEn : r.artist) + (r.meta ? ' · ' + (isEn ? r.metaEn : r.meta) : '') + (r.year ? ' · ' + r.year : '');
+	var desc = isEn ? (r.descriptionEn || r.description) : r.description;
+	var descEl = document.getElementById('releaseDesc');
+	if (desc) { descEl.textContent = desc; descEl.style.display = 'block'; } else { descEl.style.display = 'none'; }
+
+	var tracksEl = document.getElementById('releaseTracks');
+	if (r.tracks && r.tracks.length) {
+		var ul = document.createElement('ul');
+		ul.className = 'release-track-list';
+		r.tracks.forEach(function(t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+		tracksEl.appendChild(ul);
+		tracksEl.style.display = 'block';
+	} else { tracksEl.style.display = 'none'; }
+
+	var L = window.OMACH_LANG && OMACH_LANG[lang] && OMACH_LANG[lang].modal;
+	var labels = L ? L : { listenOn: '试听平台', qq: 'QQ音乐', netease: '网易云', apple: 'Apple Music', qishui: '汽水音乐', spotify: 'Spotify', youtube: 'YouTube Music', deezer: 'Deezer', amazon: 'Amazon Music' };
+	document.getElementById('platformsLabel').textContent = labels.listenOn;
+	document.getElementById('backLabel').textContent = isEn ? 'Back to Releases' : '返回最新发行';
+	document.getElementById('playerLabel').textContent = isEn ? 'Play' : '播放';
+
+	function linkHtml(url, label) {
+		if (!url) return '';
+		return '<a href="' + url + '" target="_blank" rel="noopener" class="release-link-btn">' + label + '</a>';
+	}
+	var cn = linkHtml(r.links.qq, labels.qq) + linkHtml(r.links.netease, labels.netease) + linkHtml(r.links.apple, labels.apple) + linkHtml(r.links.qishui, labels.qishui);
+	var en = linkHtml(r.links.spotify, labels.spotify) + linkHtml(r.links.apple, labels.apple) + linkHtml(r.links.youtube, labels.youtube) + linkHtml(r.links.deezer, labels.deezer) + linkHtml(r.links.amazon, labels.amazon);
+	document.getElementById('releaseLinksCn').innerHTML = cn;
+	document.getElementById('releaseLinksEn').innerHTML = en;
+	if (isEn) { document.getElementById('releaseLinksCn').style.display = 'none'; document.getElementById('releaseLinksEn').style.display = 'block'; }
+
+	var playerEl = document.getElementById('releasePlayer');
+	var ph = document.getElementById('playerPlaceholder');
+	if (r.embed) { ph.style.display = 'none'; playerEl.insertAdjacentHTML('afterbegin', r.embed); } else { ph.style.display = 'block'; }
+})();
+		</script>
+	</body>
+</html>

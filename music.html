@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<title>作品一览 | Omach 欧玛奇</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="css/bootstrap.min.css">
+		<link rel="stylesheet" href="css/font-awesome.min.css">
+		<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="css/templatemo-style.css">
+	</head>
+	<body class="page-music">
+		<header class="music-page-header">
+			<div class="container">
+				<a href="index.html#music" class="music-page-back">&larr; <span id="backLabel">返回最新发行</span></a>
+				<h1 class="music-page-title" id="pageTitle">MUSIC</h1>
+			</div>
+		</header>
+
+		<main class="music-page-main">
+			<div class="container">
+				<div class="music-grid" id="musicGrid"></div>
+			</div>
+		</main>
+
+		<footer class="music-page-footer">
+			<div class="container text-center">
+				<a href="index.html">Omach 欧玛奇</a>
+			</div>
+		</footer>
+
+		<script src="js/jquery.js"></script>
+		<script src="js/lang.js"></script>
+		<script src="js/releases-data.js"></script>
+		<script>
+(function() {
+	function getLang() {
+		try { return localStorage.getItem('omach_lang') || 'zh'; } catch (e) { return 'zh'; }
+	}
+	var lang = getLang();
+	var isEn = lang === 'en';
+	document.getElementById('backLabel').textContent = isEn ? 'Back to Releases' : '返回最新发行';
+	document.getElementById('pageTitle').textContent = isEn ? 'MUSIC' : '作品';
+
+	if (!window.OMACH_RELEASES || !OMACH_RELEASES.length) {
+		document.getElementById('musicGrid').innerHTML = '<p class="music-grid-empty">暂无作品</p>';
+		return;
+	}
+
+	var grid = document.getElementById('musicGrid');
+	OMACH_RELEASES.forEach(function(r) {
+		var title = isEn ? (r.title || r.titleZh) : (r.titleZh || r.title);
+		var sub = (isEn ? r.artistEn : r.artist) + (r.meta ? ' · ' + (isEn ? r.metaEn : r.meta) : '');
+		var card = document.createElement('a');
+		card.href = 'release.html?id=' + r.id;
+		card.className = 'music-grid-card';
+		card.innerHTML =
+			'<div class="music-grid-card-cover">' +
+				'<img src="' + r.cover + '" alt="' + title + '">' +
+			'</div>' +
+			'<div class="music-grid-card-info">' +
+				'<span class="music-grid-card-title">' + title + '</span>' +
+				(sub ? '<span class="music-grid-card-meta">' + sub + '</span>' : '') +
+			'</div>';
+		grid.appendChild(card);
+	});
+})();
+		</script>
+	</body>
+</html>
